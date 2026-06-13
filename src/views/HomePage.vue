@@ -1,56 +1,141 @@
+<!-- Buat View -->
 <template>
   <ion-page>
-    <ion-header :translucent="true">
-      <ion-toolbar>
-        <ion-title>Blank</ion-title>
-      </ion-toolbar>
-    </ion-header>
+    <ion-content class="ion-padding white-bg">
+      <div class="container">
+        <button class="refresh-btn" @click="getCryptos">Refresh</button>
 
-    <ion-content :fullscreen="true">
-      <ion-header collapse="condense">
-        <ion-toolbar>
-          <ion-title size="large">Blank</ion-title>
-        </ion-toolbar>
-      </ion-header>
-
-      <div id="container">
-        <strong>Ready to create an app?</strong>
-        <p>Start with Ionic <a target="_blank" rel="noopener noreferrer" href="https://ionicframework.com/docs/components">UI Components</a></p>
+        <div class="crypto-table">
+          <div v-for="coin in cryptos" :key="coin.id" class="crypto-row">
+            <div class="rank">
+              <small>Rank</small>
+              <strong>{{ coin.rank }}</strong>
+            </div>
+            <div class="info">
+              <small>{{ coin.name }}</small>
+              <strong>{{ coin.symbol }}</strong>
+            </div>
+            <div class="price">
+              <small>USD</small>
+              <strong>
+                {{ Number(coin.price_usd).toFixed(2) }}
+              </strong>
+            </div>
+          </div>
+        </div>
       </div>
+      <ion-loading :is-open="loading" message="Loading..." />
     </ion-content>
   </ion-page>
 </template>
 
 <script setup lang="ts">
-import { IonContent, IonHeader, IonPage, IonTitle, IonToolbar } from '@ionic/vue';
+import { ref, onMounted } from "vue";
+import { IonPage, IonContent, IonLoading } from "@ionic/vue";
+
+// Buat Tipe Data
+
+interface Crypto {
+  id: string;
+  rank: number;
+  name: string;
+  symbol: string;
+  price_usd: string;
+}
+
+// Setup ref untuk data api
+const cryptos = ref<Crypto[]>([]);
+
+// Setup ref untuk data loading
+// default false
+const loading = ref<boolean>(false);
+
+// Fetching Data
+const getCryptos = async () => {
+  try {
+    // loading aktif
+    loading.value = true;
+    // proses fetching data
+    const response = await fetch("https://api.coinlore.net/api/tickers/");
+    const result = await response.json();
+
+    // mendapatkan data fetching dan simpan ke ref cryptos
+    cryptos.value = result.data;
+  } catch (error) {
+    // tampilkan log jika error
+    console.log(error);
+  } finally {
+    // matikan loading
+    loading.value = false;
+  }
+};
+
+// mount function
+onMounted(() => {
+  getCryptos();
+});
 </script>
 
 <style scoped>
-#container {
-  text-align: center;
-  
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 50%;
-  transform: translateY(-50%);
+.white-bg {
+  --background: #ffffff;
 }
 
-#container strong {
-  font-size: 20px;
-  line-height: 26px;
+.container {
+  max-width: 350px;
+  margin: 40px auto;
 }
 
-#container p {
+.refresh-btn {
+  display: block;
+  margin: 0 auto 15px;
+  background: #0d6efd;
+  color: white;
+  border: none;
+  padding: 14px 24px;
+  border-radius: 4px;
+  cursor: pointer;
   font-size: 16px;
-  line-height: 22px;
-  
-  color: #8c8c8c;
-  
-  margin: 0;
 }
 
-#container a {
-  text-decoration: none;
+.crypto-table {
+  border: 1px solid #d4c089;
+  background: #f7e8b4;
+}
+
+.crypto-row {
+  display: flex;
+  justify-content: space-between;
+  border-bottom: 1px solid #d4c089;
+  padding: 8px;
+}
+
+.crypto-row:last-child {
+  border-bottom: none;
+}
+
+.rank {
+  width: 50px;
+}
+
+.info {
+  flex: 1;
+}
+
+.price {
+  width: 90px;
+}
+
+small {
+  display: block;
+  font-size: 11px;
+  color: #555;
+  margin-bottom: 5px;
+}
+
+strong {
+  font-size: 20px;
+  font-weight: bold;
+  color: #000;
 }
 </style>
